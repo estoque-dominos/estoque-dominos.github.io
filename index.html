@@ -570,7 +570,7 @@ var FI={rob:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 function fabVis(){var w=$('#fabw');if(!w||!D)return;var K=D.semana?D.semana.k:-1;w.style.display=TAB==='contar'&&ME&&!(DIA>=0&&DIA!==K)?'':'none'}
 function fabFecha(){$('#fabw').classList.remove('open');$('#fab').innerHTML=FI.bolt;clearInterval(ROBT);ROBT=null}
 function fabAbre(){$('#fabw').classList.add('open');$('#fab').innerHTML=FI.x;fabDesenha();roboLe()}
-function roboLe(){run('lerRobos',[],function(r){ROB=r||{};fabDesenha();var vivo=['inventario','saida'].some(function(k){return ROB[k]&&/pedido|rodando/.test(ROB[k].st)});clearInterval(ROBT);ROBT=vivo&&$('#fabw').classList.contains('open')?setInterval(roboLe,10000):null},function(e){ROB={err:/desconhecid|fn|função|not/i.test(e)?'Falta ligar no PC':e};fabDesenha()})}
+function roboLe(tent){run('lerRobos',[],function(r){ROB=r||{};fabDesenha();var vivo=['inventario','saida'].some(function(k){return ROB[k]&&/pedido|rodando/.test(ROB[k].st)});clearInterval(ROBT);ROBT=vivo&&$('#fabw').classList.contains('open')?setInterval(roboLe,10000):null},function(e){if(!tent){setTimeout(function(){roboLe(1)},4000);return}ROB={err:/desconhecid|fn|função|not/i.test(e)?'Falta ligar no PC':e};fabDesenha()})}
 function roboTxt(k){if(!ROB)return ['','…'];if(ROB.err)return ['',ROB.err];var r=ROB[k];if(!r||!r.st)return ['','nunca rodou'];
  if(r.st==='pedido')return ['am','esperando o PC'];if(r.st==='rodando')return ['am','rodando agora'];if(r.st==='feito')return ['ok','feito '+r.at];if(r.st==='erro')return ['rr','deu erro '+r.at+(r.msg?': '+r.msg:'')];return ['',r.st]}
 function fabDesenha(){var falta=D.itens.filter(function(x){return x.hoje===''}).length,LJ=D.loja||{},dl=LJ.dia?new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)):new Date(),nd=dl.getDate();
@@ -582,7 +582,7 @@ function fabDesenha(){var falta=D.itens.filter(function(x){return x.hoje===''}).
  $('#fFecha').onclick=function(){if(!net())return;if(!confirm('Fechar o dia '+nd+'?'+(falta?' Ainda faltam '+falta+' itens.':'')+' Depois disso o app vai pro dia seguinte.'))return;fabFecha();closeSheet();toast('Fechando o dia…');run('fecharDiaLoja',[],function(d){D=d;saveD();home();toast('Dia '+nd+' fechado')})};
  var pede=function(k,nome,msg){return function(){if(ROB&&ROB.err)return toast(ROB.err);var r=ROB&&ROB[k];if(r&&/pedido|rodando/.test(r.st))return toast('Já está '+(r.st==='pedido'?'esperando o PC':'rodando'));if(!navigator.onLine)return toast('Precisa de internet pra isso');if(!confirm(msg))return;
   run('pedirRobo',[k,ME],function(x){ROB=x||{};fabDesenha();clearInterval(ROBT);ROBT=setInterval(roboLe,10000);toast(nome+': pedido enviado pro PC')})}};
- $('#fInv').onclick=pede('inventario','Inventário','Lançar o inventário no Pulse?'+(falta?' Ainda faltam '+falta+' itens.':'')+' O robô digita tudo no PC, mas não aperta Aplicar.');
+ $('#fInv').onclick=pede('inventario','Inventário',(falta?'Ainda faltam '+falta+' itens sem contar. ':'')+'Lançar o inventário no Pulse? O robô digita tudo no PC e já aperta Aplicar.');
  $('#fSai').onclick=pede('saida','Saída','Rodar o robô de saída de funcionário no PC?')}
 var _home2=home;home=function(){_home2();fabVis()};
 var _oi2=openItem;openItem=function(i){_oi2(i);fabFecha()};
