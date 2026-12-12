@@ -201,7 +201,7 @@ function home(){if(!ME)return vQuem();
  var curto=function(st){return st.replace(/^Estoque de /i,'').replace(/^Estoque /i,'').replace(/^Prod\. /i,'').replace(/ fria$/i,'').replace(/^./,function(a){return a.toUpperCase()})};
  var ck='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  var tabs='<div class="stabs"><button class="'+(SEC===''?'on':'')+'" data-st="" id="fch">'+fl[F]+(SEC===''?' <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:1px"><path d="M6 9l6 6 6-6"/></svg>':'')+'</button>'+setList().map(function(st){var t=secCount(st);return '<button class="'+(SEC===st?'on':'')+'" data-st="'+esc(st)+'">'+esc(curto(st))+(!vendo&&t[1]&&t[0]===t[1]?ck:'')+'</button>'}).join('')+'</div>';
- var vw=vendo?'<div class="vw"><span>'+(diaFechado(DIA)?'Dia de loja fechada':DIA<K?'Contagem de '+esc(D.semana.dias[DIA])+', só pra ver':'Previsão, não dá pra contar aqui')+'</span><button id="vh">voltar pra hoje</button></div>':'';
+ var vw=vendo?'<div class="vw"><span>'+(diaFechado(DIA)?'Dia de loja fechada':DIA<K?'Contagem de '+esc(D.semana.dias[DIA])+(D._mes?'/'+esc(D._mes[DIA]):'')+', só pra ver':'Previsão, não dá pra contar aqui')+'</span><button id="vh">voltar pra hoje</button></div>':'';
  $('#app').innerHTML='<div class="top"><div class="hd"><h1>Contar</h1><button class="ic" id="sb" aria-label="Buscar">'+IC.search+'</button><button class="ic" id="th" aria-label="Claro ou escuro">'+(dark()?IC.sun:IC.moon)+'</button><button class="dots" id="dots" aria-label="Mais opções">⋯</button></div>'+
  wkHtml()+vw+((SHOWQ||Q)?'<input class="search" id="q" placeholder="Buscar item" value="'+esc(Q)+'">':'')+tabs+
  '<div class="sl"><span id="sub"></span>'+'</div></div><div class="list" id="list"></div><div class="pad" id="pad"></div>';
@@ -591,5 +591,24 @@ function fabDesenha(){var falta=D.itens.filter(function(x){return x.hoje===''}).
  $('#fSai').onclick=pede('saida','Saída','Rodar o robô de saída de funcionário no PC?')}
 var _home2=home;home=function(){_home2();fabVis()};
 var _oi2=openItem;openItem=function(i){_oi2(i);fabFecha()};
+</script>
+<script>
+// v48: arrastar a faixa de dias pra ver semanas passadas
+var WK=0,OLD={};
+function wkTira(){if(!D||!D._orig)return;D.semana=D._orig.semana;D.itens.forEach(function(x,i){x.sem=D._orig.sems[i]});delete D._orig;delete D._wk;delete D._mes}
+function wkPoe(){var o=OLD[WK];if(!o||!o.itens)return;wkTira();var K=D.semana.k,mp={};o.itens.forEach(function(y){mp[norm(y.setor)+'|'+chave(y.item)]=y.sem});
+ D._orig={semana:D.semana,sems:D.itens.map(function(x){return x.sem})};D._wk=WK;D._mes=o.mes;
+ D.semana={dias:o.dias,k:K-7*WK,nome:o.nome};D.itens.forEach(function(x){x.sem=mp[norm(x.setor)+'|'+chave(x.item)]||['','','','','','','']})}
+var _saveD2=saveD;saveD=function(){if(D&&D._orig){var w=D._wk;wkTira();_saveD2();WK=w;wkPoe()}else _saveD2()};
+var _home3=home;home=function(){if(D){if(WK<0&&DIA===-1)WK=0;if(WK===0)wkTira();else if(!D._orig||D._wk!==WK)wkPoe()}_home3();wkSwipe()};
+function wkVai(d){var n=WK+d;if(n>0)return;if(n===0){WK=0;DIA=-1;home();wkAnima(d);return}
+ var ok=function(){if(!OLD[n].itens){toast('Não achei a planilha da semana '+OLD[n].nome);return}WK=n;DIA=6;closeSheet();home();wkAnima(d)};
+ if(OLD[n])return ok();toast('Abrindo a semana…');run('lerSemana',[n],function(o){OLD[n]=o;ok()},function(e){toast(/desconhecid|fn|função|not/i.test(e)?'Falta ligar as semanas passadas na planilha':e)})}
+function wkAnima(d){var w=document.querySelector('#app .wk');if(!w)return;w.style.transition='none';w.style.transform='translateX('+(d>0?60:-60)+'px)';w.style.opacity='.3';w.offsetWidth;w.style.transition='transform .18s ease-out,opacity .18s';w.style.transform='';w.style.opacity=''}
+function wkSwipe(){var w=document.querySelector('#app .wk');if(!w||w._sw)return;w._sw=1;w.style.touchAction='pan-y';var x0=null,y0=0,dx=0,lk=0;
+ w.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lk=0},{passive:true});
+ w.addEventListener('touchmove',function(e){if(x0===null)return;var t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;if(!lk){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lk=Math.abs(mx)>Math.abs(my)?1:2}if(lk!==1)return;dx=mx;var pode=mx>0||WK<0;w.style.transition='none';w.style.transform='translateX('+(pode?mx*.6:mx*.15)+'px)'},{passive:true});
+ w.addEventListener('touchend',function(){if(x0===null)return;x0=null;w.style.transition='transform .18s ease-out';w.style.transform='';if(lk===1&&Math.abs(dx)>50){if(dx>0)wkVai(-1);else if(WK<0)wkVai(1)}},{passive:true});
+ w.addEventListener('click',function(e){if(lk===1&&Math.abs(dx)>8){e.stopPropagation();e.preventDefault()}},true)}
 </script>
 </body></html>
