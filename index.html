@@ -114,6 +114,15 @@ body{padding-top:env(safe-area-inset-top)}
 .frw{display:flex;align-items:center;gap:10px;min-height:62px;border-bottom:1px solid var(--line);padding:6px 0}.frw .n{flex:1;min-width:0}.frw .n b{display:block;font-size:16px;font-weight:600}.frw .n>span{font-size:13px;color:var(--mute)}.frw .fmo{color:var(--amb)!important;font-weight:500}
 .fcr{height:38px;max-width:96px;border-radius:6px;flex:none;object-fit:cover;background:var(--soft)}.frw .pe{width:72px;flex:none}.fdv .pe{box-shadow:inset 0 0 0 1.5px var(--amb)}
 .fer .echg{border:0}
+#fabw .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(74px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 18px #0003;z-index:9}
+.calc #fabw{display:none!important}
+#fabw .fbkd{display:none;position:fixed;inset:0;background:#0006;z-index:9}#fabw.open .fbkd{display:block}
+#fabw .fbox{display:none;position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(142px + env(safe-area-inset-bottom));width:min(290px,calc(100vw - 60px));background:var(--bg);border-radius:18px;padding:6px 0;z-index:9;box-shadow:0 10px 30px #0004}#fabw.open .fbox{display:block}
+.fbh{font-size:12px;font-weight:600;color:var(--mute);padding:8px 14px 2px}.fbl{height:1px;background:var(--line);margin:4px 14px}
+.fbi{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 14px;text-align:left}.fbi>span{flex:1}.fbi b{display:block;font-size:15px;font-weight:600}.fbi span span{display:block;font-size:12px;color:var(--mute)}.fbi .am{color:var(--amb)}.fbi .ok{color:#1a7f37}.fbi .rr{color:var(--red)}
+[data-theme=dark] .fbi .ok{color:#4cc56f}
+#app .list{padding-bottom:72px}
+
 .fblk{margin:14px 0 6px;border-radius:16px;background:var(--soft);padding:14px}.fblk>b{display:block;font-size:16px;font-weight:600}.fblk>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 0}.fblk .zap{border:0;width:100%;margin:12px 0 4px;height:46px}.fblk .flk{display:block;margin:0 auto}
 .fchp{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.fchp span{font-size:12px;font-weight:600;background:var(--bg);border-radius:99px;padding:4px 10px}
 .ffx{display:flex;align-items:center;gap:10px;margin:12px 0 4px;border-radius:12px;background:var(--soft);padding:10px 12px}.ffx>span{flex:1;font-size:13px}.ffx>span b{font-weight:600}.ffx>span span{display:block;font-size:12px;color:var(--mute)}.ffx button{font-size:13px;font-weight:600;display:flex;gap:5px;align-items:center}
@@ -546,5 +555,36 @@ function folhaTela(){var ok=[],dv=[],fo=[];FL.idx.forEach(function(i){var r=FL.r
 function folhaSalva(){var n=0;FL.idx.forEach(function(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora||r.v===null||r.v===undefined||isNaN(r.v))return;n++;if(x.hoje!==''&&Number(x.hoje)===r.v)return;marca(x);delete IGUAL[x.row];x.hoje=r.v;x.por=ME;enfileira('salvarApp',[x.row,r.v,ME],'r'+x.row)});
  $('#fol').classList.remove('show');FL=null;home();window.scrollTo(0,0);toast(n+(n===1?' item salvo':' itens salvos'));checaFim()}
 $('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(SEC?[SEC]:PAPEL)};
+</script>
+<script>
+// v44: botao flutuante com Dia (completar, fechar) e Robos no PC
+var ROB=null,ROBT=null;
+var FI={rob:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 4v4M9 13h.01M15 13h.01M3 13v2M21 13v2"/></svg>',
+ sai:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H6v16h7M17 8l4 4-4 4M21 12H10"/></svg>',
+ chk:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l4 4L15 8.5M11 16.5l1 1L21 8"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+(function(){var d=document.createElement('div');d.id='fabw';d.innerHTML='<div class="fbkd" id="fabk"></div><div class="fbox" id="fabx"></div><button class="fab" id="fab" aria-label="Ações">'+FI.bolt+'</button>';document.body.appendChild(d);
+ $('#fab').onclick=function(){$('#fabw').classList.contains('open')?fabFecha():fabAbre()};$('#fabk').onclick=fabFecha})();
+function fabVis(){var w=$('#fabw');if(!w||!D)return;var K=D.semana?D.semana.k:-1;w.style.display=TAB==='contar'&&ME&&!(DIA>=0&&DIA!==K)?'':'none'}
+function fabFecha(){$('#fabw').classList.remove('open');$('#fab').innerHTML=FI.bolt;clearInterval(ROBT);ROBT=null}
+function fabAbre(){$('#fabw').classList.add('open');$('#fab').innerHTML=FI.x;fabDesenha();roboLe()}
+function roboLe(){run('lerRobos',[],function(r){ROB=r||{};fabDesenha();var vivo=['inventario','saida'].some(function(k){return ROB[k]&&/pedido|rodando/.test(ROB[k].st)});clearInterval(ROBT);ROBT=vivo&&$('#fabw').classList.contains('open')?setInterval(roboLe,10000):null},function(e){ROB={err:/desconhecid|fn|função|not/i.test(e)?'Falta ligar no PC':e};fabDesenha()})}
+function roboTxt(k){if(!ROB)return ['','…'];if(ROB.err)return ['',ROB.err];var r=ROB[k];if(!r||!r.st)return ['','nunca rodou'];
+ if(r.st==='pedido')return ['am','esperando o PC'];if(r.st==='rodando')return ['am','rodando agora'];if(r.st==='feito')return ['ok','feito '+r.at];if(r.st==='erro')return ['rr','deu erro '+r.at+(r.msg?': '+r.msg:'')];return ['',r.st]}
+function fabDesenha(){var falta=D.itens.filter(function(x){return x.hoje===''}).length,LJ=D.loja||{},dl=LJ.dia?new Date(+LJ.dia.slice(0,4),+LJ.dia.slice(5,7)-1,+LJ.dia.slice(8,10)):new Date(),nd=dl.getDate();
+ var it=function(id,ic,t,sub,cl){return '<button class="fbi" id="'+id+'">'+ic+'<span><b>'+t+'</b>'+(sub?'<span class="'+(cl||'')+'">'+esc(sub)+'</span>':'')+'</span></button>'};
+ var ri=roboTxt('inventario'),rs=roboTxt('saida');
+ $('#fabx').innerHTML='<div class="fbh">Dia '+nd+'</div>'+it('fComp',FI.chk,'Completar o dia',falta?falta+' faltando':'tudo contado',falta?'am':'')+it('fFecha',FI.lock,'Fechar o dia','')+'<div class="fbl"></div><div class="fbh">Robôs no PC</div>'+it('fInv',FI.rob,'Lançar inventário',ri[1],ri[0])+it('fSai',FI.sai,'Saída de funcionário',rs[1],rs[0]);
+ var net=function(){if(!navigator.onLine){toast('Precisa de internet pra isso');return false}if(FILA.length){envia();toast('Esperando enviar a contagem…');return false}return true};
+ $('#fComp').onclick=function(){if(!falta)return toast('Já está tudo contado');if(!net())return;if(!confirm('Completar os '+falta+' que faltam com a contagem de ontem?'))return;fabFecha();closeSheet();toast('Completando…');run('completarTudo',[],function(d){D=d;saveD();home();toast('Vazios completados com a contagem anterior')})};
+ $('#fFecha').onclick=function(){if(!net())return;if(!confirm('Fechar o dia '+nd+'?'+(falta?' Ainda faltam '+falta+' itens.':'')+' Depois disso o app vai pro dia seguinte.'))return;fabFecha();closeSheet();toast('Fechando o dia…');run('fecharDiaLoja',[],function(d){D=d;saveD();home();toast('Dia '+nd+' fechado')})};
+ var pede=function(k,nome,msg){return function(){if(ROB&&ROB.err)return toast(ROB.err);var r=ROB&&ROB[k];if(r&&/pedido|rodando/.test(r.st))return toast('Já está '+(r.st==='pedido'?'esperando o PC':'rodando'));if(!navigator.onLine)return toast('Precisa de internet pra isso');if(!confirm(msg))return;
+  run('pedirRobo',[k,ME],function(x){ROB=x||{};fabDesenha();clearInterval(ROBT);ROBT=setInterval(roboLe,10000);toast(nome+': pedido enviado pro PC')})}};
+ $('#fInv').onclick=pede('inventario','Inventário','Lançar o inventário no Pulse?'+(falta?' Ainda faltam '+falta+' itens.':'')+' O robô digita tudo no PC, mas não aperta Aplicar.');
+ $('#fSai').onclick=pede('saida','Saída','Rodar o robô de saída de funcionário no PC?')}
+var _home2=home;home=function(){_home2();fabVis()};
+var _oi2=openItem;openItem=function(i){_oi2(i);fabFecha()};
 </script>
 </body></html>
