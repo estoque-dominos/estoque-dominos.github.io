@@ -591,9 +591,11 @@ function fabDesenha(){if(fabOutro()){var j=DIA,lb=String(D.semana.dias[j]);$('#f
  $('#fInv').onclick=pede('inventario','Inventário',(falta?'Ainda faltam '+falta+' itens sem contar. ':'')+'Lançar o inventário no Pulse? O robô digita tudo no PC e aperta Aplicar no fim.');
  $('#fSai').onclick=pede('saida','Saída','Rodar o robô de saída de funcionário no PC?')}
 var _home2=home;home=function(){_home2();fabVis();if($('#fabw').classList.contains('open'))fabDesenha()};
-function resumoDia(j){if(diaFechado(j))return toast('Loja fechada nesse dia');var S=D.semana,K=S.k,fut=j>K,sv={semana:D.semana,loja:D.loja},it=D.itens.map(function(x){return [x.hoje,x.antes]});
+function resumoDia(j,pv){if(diaFechado(j))return toast('Loja fechada nesse dia');var w=D._wk||0;
+ if(!pv){var aqui=function(o){var mp={};if(o&&o.itens)o.itens.forEach(function(y){var a='';for(var q=6;q>=0;q--){var v=y.sem[q];if(v!==''&&v!==null&&v!=='acabou'&&!isNaN(Number(v))){a=Number(v);break}}mp[norm(y.setor)+'|'+chave(y.item)]=a});resumoDia(j,mp)};
+  if(OLD[w-1])return aqui(OLD[w-1]);toast('Abrindo o resumo…');run('lerSemana',[w-1],function(o){OLD[w-1]=o;aqui(o)},function(){aqui(null)});return}var S=D.semana,K=S.k,fut=j>K,sv={semana:D.semana,loja:D.loja},it=D.itens.map(function(x){return [x.hoje,x.antes]});
  var base=D.loja&&D.loja.dia?new Date(+D.loja.dia.slice(0,4),+D.loja.dia.slice(5,7)-1,+D.loja.dia.slice(8,10)):new Date(),dt=new Date(base.getFullYear(),base.getMonth(),base.getDate()+(j-K)),nv=function(v){return v==='acabou'?0:(v===''||v===null||v===undefined||isNaN(Number(v))?'':Number(v))};
- D.itens.forEach(function(x){var sm=x.sem||[];x.hoje=nv(sm[j]);var a='';for(var q=j-1;q>=0;q--){var v=nv(sm[q]);if(v!==''){a=v;break}}x.antes=a});
+ D.itens.forEach(function(x){var sm=x.sem||[];x.hoje=nv(sm[j]);var a='';for(var q=j-1;q>=0;q--){var v=nv(sm[q]);if(v!==''){a=v;break}}if(a==='')a=pv[norm(x.setor)+'|'+chave(x.item)];x.antes=a===undefined?'':a});
  D.semana=null;D.loja={dia:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
  try{resumo()}finally{D.semana=sv.semana;D.loja=sv.loja;D.itens.forEach(function(x,i){x.hoje=it[i][0];x.antes=it[i][1]})}
  var t=$('#res h2'),lb=String(S.dias[j]);if(t)t.textContent=(fut?'Previsão de ':'Resumo de ')+lb+(D._mes?'/'+D._mes[j]:'');
