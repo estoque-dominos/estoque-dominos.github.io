@@ -114,6 +114,11 @@ body{padding-top:env(safe-area-inset-top)}
 .frw{display:flex;align-items:center;gap:10px;min-height:62px;border-bottom:1px solid var(--line);padding:6px 0}.frw .n{flex:1;min-width:0}.frw .n b{display:block;font-size:16px;font-weight:600}.frw .n>span{font-size:13px;color:var(--mute)}.frw .fmo{color:var(--amb)!important;font-weight:500}
 .fcr{height:38px;max-width:96px;border-radius:6px;flex:none;object-fit:cover;background:var(--soft)}.frw .pe{width:72px;flex:none}.fdv .pe{box-shadow:inset 0 0 0 1.5px var(--amb)}
 .fer .echg{border:0}
+.fblk{margin:14px 0 6px;border-radius:16px;background:var(--soft);padding:14px}.fblk>b{display:block;font-size:16px;font-weight:600}.fblk>span{display:block;font-size:13px;color:var(--mute);margin:2px 0 0}.fblk .zap{border:0;width:100%;margin:12px 0 4px;height:46px}.fblk .flk{display:block;margin:0 auto}
+.fchp{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.fchp span{font-size:12px;font-weight:600;background:var(--bg);border-radius:99px;padding:4px 10px}
+.ffx{display:flex;align-items:center;gap:10px;margin:12px 0 4px;border-radius:12px;background:var(--soft);padding:10px 12px}.ffx>span{flex:1;font-size:13px}.ffx>span b{font-weight:600}.ffx>span span{display:block;font-size:12px;color:var(--mute)}.ffx button{font-size:13px;font-weight:600;display:flex;gap:5px;align-items:center}
+.fmo[data-mao]{text-decoration:underline}
+
 
 </style></head><body>
 <div class="wrap" id="app"><div class="load">Carregando…</div></div>
@@ -484,31 +489,42 @@ var PAPEL=['Corte','Geladeiras','Makeline'],FSKIP={},FL=null,FIMG={};
 var CAM='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function papel(st){return PAPEL.indexOf(st)>=0}
 function diaRot(){var m=String(D.hoje||'').match(/^(\d+)\/(\d+)/);if(!m)return D.hoje;return (+m[1])+'-'+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m[2]-1]}
-var _drawList=drawList;drawList=function(){_drawList();var b=$('#mFoto');if(b)b.style.display=papel(SEC)?'':'none';var l=$('#list');if(!l||!D)return;var K=D.semana?D.semana.k:-1;
- if(DIA>=0&&DIA!==K)return;if(!papel(SEC)||Q||F!=='todos'||FSKIP[SEC+D.hoje]||secCount(SEC)[0])return;
- l.innerHTML='<div class="fcard"><div class="fico">'+CAM.replace(/20/g,'26')+'</div><b>'+esc(SEC)+' ainda não foi contada</b><span>Se o pessoal anotou no papel, tira foto da folha que o app preenche.</span><button class="zap" id="fFoto">'+CAM+'&nbsp;Tirar foto da folha</button><button class="flk" id="fAqui">ou contar aqui mesmo</button></div>';
- $('#fFoto').onclick=function(){folhaFoto(SEC)};$('#fAqui').onclick=function(){FSKIP[SEC+D.hoje]=1;drawList()}};
+function fMao(){try{return localStorage.getItem('contagem_fmao')===D.hoje}catch(e){return false}}
+function fSetMao(){try{localStorage.setItem('contagem_fmao',D.hoje)}catch(e){}}
+function fHoje(){var K=D.semana?D.semana.k:-1;return !(DIA>=0&&DIA!==K)&&!Q&&F==='todos'}
+function fCount(secs){var c=0,t=0;D.itens.forEach(function(x){if(secs.indexOf(x.setor)>=0){t++;if(x.hoje!=='')c++}});return [c,t]}
+function fFaixa(secs){var c=fCount(secs);return '<div class="ffx"><span><b>Contando à mão</b><span>'+esc(fNome(secs))+' · '+c[0]+' de '+c[1]+'</span></span><button id="fUsar">'+CAM.replace(/20/g,'17')+'Usar foto</button></div>'}
+function fNome(secs){return secs.length>1?secs.slice(0,-1).join(', ')+' e '+secs[secs.length-1]:secs[0]}
+function fBloco(){var t=fCount(PAPEL)[1];return '<div class="fblk"><div class="fchp">'+PAPEL.map(function(s){return '<span>'+esc(s)+'</span>'}).join('')+'</div><b>Essas 3 estão no papel?</b><span>'+t+' itens. Tira foto da folha que o app preenche.</span><button class="zap" id="fFoto">'+CAM+'&nbsp;Tirar foto da folha</button><button class="flk" id="fAqui">não, vou contar aqui</button></div>'}
+var _grouped=grouped;grouped=function(){if(SEC||!fHoje())return _grouped();var mao=fMao()||fCount(PAPEL)[0]>0,h='',last=null,blk=false;
+ LIST.forEach(function(i){var s=D.itens[i].setor;if(papel(s)){if(!blk){h+=mao?fFaixa(PAPEL):fBloco();blk=true}if(!mao)return}
+  if(s!==last){h+='<div class="sec" data-sec="'+esc(s)+'">'+esc(s)+'</div>';last=s}h+=rowHtml(i)});return h};
+var _drawList=drawList;drawList=function(){_drawList();var b=$('#mFoto');if(b)b.style.display=papel(SEC)||!SEC?'':'none';var l=$('#list');if(!l||!D||!fHoje())return;
+ if(papel(SEC)){if(!fMao()&&!secCount(SEC)[0])l.innerHTML='<div class="fcard"><div class="fico">'+CAM.replace(/20/g,'26')+'</div><b>'+esc(SEC)+' ainda não foi contada</b><span>Se o pessoal anotou no papel, tira foto da folha que o app preenche.</span><button class="zap" id="fFoto">'+CAM+'&nbsp;Tirar foto da folha</button><button class="flk" id="fAqui">ou contar aqui mesmo</button></div>';
+  else l.insertAdjacentHTML('afterbegin',fFaixa([SEC]))}
+ var secs=SEC?[SEC]:PAPEL;
+ if($('#fFoto'))$('#fFoto').onclick=function(){folhaFoto(secs)};if($('#fUsar'))$('#fUsar').onclick=function(){folhaFoto(secs)};if($('#fAqui'))$('#fAqui').onclick=function(){fSetMao();drawList()}};
 function pegaFoto(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';document.body.appendChild(i);
  i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(!f)return;var u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){var M=2000,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.82))};
   im.onerror=function(){toast('Não consegui abrir essa foto')};im.src=u};i.click()}
-function folhaFoto(sec){pegaFoto(function(u){FL={sec:sec,fotos:[u],res:{},idx:[],all:false};D.itens.forEach(function(x,i){if(x.setor===sec)FL.idx.push(i)});folhaLer(FL.idx)})}
+function folhaFoto(secs){if(typeof secs==='string')secs=[secs];pegaFoto(function(u){FL={sec:fNome(secs),secs:secs,fotos:[u],res:{},idx:[],all:false};D.itens.forEach(function(x,i){if(secs.indexOf(x.setor)>=0)FL.idx.push(i)});folhaLer(FL.idx)})}
 function folhaMais(){pegaFoto(function(u){FL.fotos.push(u);folhaLer(FL.idx.filter(function(i){return FL.res[i]&&FL.res[i].fora}))})}
 function folhaPg(h){var p=$('#fol');p.innerHTML=h;p.classList.add('show');p.scrollTop=0}
 function folhaLer(idxs){var f=FL.fotos.length-1;
  folhaPg('<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Lendo a folha</h2></div><div class="list"><div class="fld"><img src="'+FL.fotos[f]+'" alt=""><div class="gira">'+IC.ref+'</div><b>Lendo a coluna '+esc(diaRot())+'</b><span>Leva uns 20 segundos</span></div></div>');
  var vivo=true;$('#fb').onclick=function(){vivo=false;$('#fol').classList.remove('show')};
- run('lerFolha',[{setor:FL.sec,dia:diaRot(),itens:idxs.map(function(i){return {n:D.itens[i].item,u:D.itens[i].un}}),fotos:[FL.fotos[f].split(',')[1]]}],function(r){if(!vivo)return;
-  r.forEach(function(o,k){var i=idxs[k];if(o.fora){if(!FL.res[i])FL.res[i]={fora:true};return}var p=folhaNum(o.txt,D.itens[i].un);FL.res[i]={txt:o.txt,v:p,ok:o.ok&&p!==null,motivo:o.motivo,f:f,box:o.box}});folhaTela()},
+ run('lerFolha',[{setor:FL.sec,dia:diaRot(),itens:idxs.map(function(i){var x=D.itens[i];return {n:x.item+(FL.secs.length>1?' [seção '+x.setor+']':''),u:x.un}}),fotos:[FL.fotos[f].split(',')[1]]}],function(r){if(!vivo)return;
+  r.forEach(function(o,k){var i=idxs[k];if(o.fora){if(!FL.res[i])FL.res[i]={fora:true};return}var x=D.itens[i],p=folhaNum(o.txt,x.un);FL.res[i]={txt:o.txt,v:p,ok:o.ok&&p!==null,motivo:o.motivo,f:f,box:o.box};if(p===null&&x.hoje!==''){FL.res[i].v=Number(x.hoje);FL.res[i].ok=true}});folhaTela()},
   function(e){if(!vivo)return;folhaPg('<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Não deu certo</h2></div><div class="list"><div class="fld"><b>Não consegui ler a folha</b><span>'+esc(e)+'</span><button class="zap" id="fde">Tentar de novo</button></div></div>');$('#fb').onclick=function(){$('#fol').classList.remove('show')};$('#fde').onclick=function(){folhaLer(idxs)}})}
 function folhaNum(t,un){t=String(t||'').trim().replace(/\s/g,'');if(t==='')return null;if(/^[-—–_~]+$/.test(t))return 0;
  var kg=String(un).toUpperCase()==='KG';if(kg&&/^\d{4}$/.test(t))return Number(t)/1000;t=t.replace(',','.');if(!/^\d*\.?\d+$/.test(t))return null;return Number(t)}
-function folhaDuvida(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora)return '';if(r.v===null||r.v===undefined)return r.txt?'não entendi “'+r.txt+'”':'em branco';if(!r.ok)return r.motivo||'confere';
+function folhaDuvida(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora)return '';if(!r.conf&&x.hoje!==''&&r.v!==null&&r.v!==undefined&&Number(x.hoje)!==r.v)return 'manter o de mão ('+fmt(x.hoje)+')';if(r.v===null||r.v===undefined)return r.txt?'não entendi “'+r.txt+'”':'em branco';if(!r.ok)return r.motivo||'confere';
  var a=Number(x.antes);if(!r.conf&&x.antes!==''&&x.antes!==null&&a>0&&r.v>0&&(r.v>a*3||r.v<a/3))return 'ontem '+fmt(a)+(unl(x)?' '+unl(x):'');return ''}
 function folhaCrop(i,img){var r=FL.res[i];if(!r||!r.box||r.box.length<4)return;var go=function(im){var W=im.naturalWidth,H=im.naturalHeight,b=r.box,y0=b[0]/1000*H,x0=b[1]/1000*W,y1=b[2]/1000*H,x1=b[3]/1000*W,pw=(x1-x0)*.15,ph=(y1-y0)*.25;
   x0=Math.max(0,x0-pw);x1=Math.min(W,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(H,y1+ph);var c=document.createElement('canvas'),h=76,w=Math.round(h*(x1-x0)/Math.max(1,y1-y0));c.width=Math.min(w,220);c.height=h;c.getContext('2d').drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);img.src=c.toDataURL('image/jpeg',.8);img.style.display=''};
  var k=r.f;if(FIMG[k]&&FIMG[k].u===FL.fotos[k]){if(FIMG[k].im.complete)go(FIMG[k].im);else FIMG[k].im.addEventListener('load',function(){go(FIMG[k].im)});return}var im=new Image();FIMG[k]={u:FL.fotos[k],im:im};im.onload=function(){go(im)};im.src=FL.fotos[k]}
-function folhaRow(i){var x=D.itens[i],r=FL.res[i],d=folhaDuvida(i);return '<div class="frw'+(d?' fdv':'')+'"><span class="n"><b>'+esc(x.item)+'</b>'+(d?'<span class="fmo">'+esc(d)+'</span>':'<span>'+esc(unl(x))+'</span>')+'</span><img class="fcr" data-c="'+i+'" alt="" style="display:none"><input class="pe" data-fi="'+i+'" inputmode="decimal" autocomplete="off" value="'+(r.v===null||r.v===undefined?'':fmt(r.v))+'" placeholder="—"></div>'}
+function folhaRow(i){var x=D.itens[i],r=FL.res[i],d=folhaDuvida(i);return '<div class="frw'+(d?' fdv':'')+'"><span class="n"><b>'+esc(x.item)+'</b>'+(d?'<span class="fmo"'+(/^manter o de mão/.test(d)?' data-mao="'+i+'"':'')+'>'+esc(d)+'</span>':'<span>'+esc(unl(x))+'</span>')+'</span><img class="fcr" data-c="'+i+'" alt="" style="display:none"><input class="pe" data-fi="'+i+'" inputmode="decimal" autocomplete="off" value="'+(r.v===null||r.v===undefined?'':fmt(r.v))+'" placeholder="—"></div>'}
 function folhaTela(){var ok=[],dv=[],fo=[];FL.idx.forEach(function(i){var r=FL.res[i];if(!r||r.fora)fo.push(i);else if(folhaDuvida(i))dv.push(i);else ok.push(i)});
  var nS=FL.idx.filter(function(i){var r=FL.res[i];return r&&!r.fora&&r.v!==null&&r.v!==undefined}).length;
  var h='<div class="ptop"><button id="fb" aria-label="Voltar" style="font-size:26px;line-height:1">‹</button><h2>Folha lida</h2><span class="sub" style="margin:0">'+esc(FL.sec)+', '+esc(diaRot())+'</span></div><div class="list">';
@@ -524,9 +540,10 @@ function folhaTela(){var ok=[],dv=[],fo=[];FL.idx.forEach(function(i){var r=FL.r
  if($('#fmais'))$('#fmais').onclick=folhaMais;if($('#fall'))$('#fall').onclick=function(){FL.all=!FL.all;var s=$('#fol').scrollTop;folhaTela();$('#fol').scrollTop=s};
  document.querySelectorAll('#fol [data-c]').forEach(function(im){folhaCrop(+im.getAttribute('data-c'),im)});
  document.querySelectorAll('#fol [data-fi]').forEach(function(inp){inp.onfocus=function(){inp.select()};inp.oninput=function(){var i=+inp.getAttribute('data-fi'),r=FL.res[i],t=inp.value.trim(),v=t===''?null:Number(t.replace(',','.'));if(t!==''&&isNaN(v)){inp.style.color='var(--red)';return}inp.style.color='';r.v=v;r.ok=true;r.conf=true;r.txt=t;var b=$('#fsv'),n=FL.idx.filter(function(j){var q=FL.res[j];return q&&!q.fora&&q.v!==null&&q.v!==undefined}).length;b.textContent='Salvar '+(n===1?'1 item':'os '+n)}});
+ document.querySelectorAll('#fol [data-mao]').forEach(function(m){m.onclick=function(){var i=+m.getAttribute('data-mao'),inp=document.querySelector('#fol [data-fi="'+i+'"]');inp.value=fmt(D.itens[i].hoje);inp.oninput();m.textContent='mantido o de mão';m.removeAttribute('data-mao')}});
  $('#fsv').onclick=folhaSalva}
 function folhaSalva(){var n=0;FL.idx.forEach(function(i){var r=FL.res[i],x=D.itens[i];if(!r||r.fora||r.v===null||r.v===undefined||isNaN(r.v))return;n++;if(x.hoje!==''&&Number(x.hoje)===r.v)return;marca(x);delete IGUAL[x.row];x.hoje=r.v;x.por=ME;enfileira('salvarApp',[x.row,r.v,ME],'r'+x.row)});
  $('#fol').classList.remove('show');FL=null;home();window.scrollTo(0,0);toast(n+(n===1?' item salvo':' itens salvos'));checaFim()}
-$('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(SEC)};
+$('#mFoto').onclick=function(){$('#menu').classList.remove('show');closeSheet();folhaFoto(SEC?[SEC]:PAPEL)};
 </script>
 </body></html>
